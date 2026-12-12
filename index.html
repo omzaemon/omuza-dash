@@ -291,7 +291,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 const $=id=>document.getElementById(id);
 // せってい（この端末に覚えておく）
 // ===== この端末の せってい（なまえ・てんきの ばしょ・カレンダー・Strava） =====
-const RELAY='__RELAY_URL__'; // みんなの中継係
+const RELAY='https://script.google.com/macros/s/AKfycbzUjcn1ZAwAU8vyALlH2T_4THLGbymV1N_uEgA4cgY3bwvm6WHY72CvuoaK_m4sHT27/exec'; // みんなの中継係
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('omz-cfg'))||{}}catch(e){return {}}})();
 const saveCfg=()=>{try{localStorage.setItem('omz-cfg',JSON.stringify(CFG))}catch(e){}};
 const ymdOf=t=>`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
