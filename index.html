@@ -245,7 +245,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div class="opt"><span>よるは がめんを くらく</span><button id="optNight"></button></div>
   <div class="opt"><span>じぶんから しゃべる</span><button id="optTalk"></button></div>
   <div class="opt"><span>なまえ・ばしょ・れんけい</span><button id="optCfg">ひらく</button></div>
-  <div class="opt"><span>バージョン</span><span>web 1.1</span></div>
+  <div class="opt"><span>バージョン</span><span>web 1.2</span></div>
   <button class="close" id="setClose">とじる</button>
 </div>
 <div class="win setw cfg" id="cfgWin" hidden>
@@ -256,8 +256,10 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div class="f">てんきの ばしょ
     <div class="row"><input id="cfCity" placeholder="れい：蒲田" autocomplete="off"><button class="b" id="cfFind">さがす</button><button class="b" id="cfHere">いまの ばしょ</button></div>
     <div class="cands" id="cfCands"></div><div class="small" id="cfPlace"></div></div>
-  <label class="f">カレンダーの 非公開URL（iCal・なくても OK）<input id="cfIcs" placeholder="https://calendar.google.com/calendar/ical/…/basic.ics" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-  <div class="small">Googleカレンダー（パソコン）の せってい → じぶんの カレンダー →「カレンダーの統合」→「iCal 形式の非公開URL」を コピーして はる</div>
+  <div class="opt"><span>カレンダー・ToDo</span><span id="cfGc"></span></div>
+  <details class="f"><summary class="small">iPhoneの カレンダーなど（URLを はる）</summary>
+   <input id="cfIcs" placeholder="webcal://… や https://…/basic.ics" autocomplete="off" autocapitalize="off" spellcheck="false">
+   <div class="small">iPhone：カレンダー →「カレンダー」→ つかう カレンダーの ⓘ →「公開カレンダー」を オン →「リンクを共有」で コピー</div></details>
   <div class="opt"><span>Strava</span><span id="cfSt"></span></div>
   <label class="f">たびの スタート日<input id="cfStart" type="date"></label>
   <div class="small" id="cfMsg"></div>
@@ -277,8 +279,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .cfg input{font:inherit;font-size:max(16px,calc(var(--u)*2.4));color:var(--ink);background:#101038;border:calc(var(--u)*.3) solid var(--sub);border-radius:calc(var(--u)*.6);padding:calc(var(--u)*.6) calc(var(--u)*1);min-width:0;flex:1}
 .cfg input[type=date]{color-scheme:dark;flex:none}
 .cfg .row{display:flex;gap:calc(var(--u)*1);align-items:stretch}.cfg .row.c{justify-content:center}
-.cfg .b,.cands button,#cfSt button{font:inherit;font-size:calc(var(--u)*2.2);color:var(--ink);text-shadow:inherit;background:#2a5ab8;border:calc(var(--u)*.3) solid var(--ink);border-radius:calc(var(--u)*.6);padding:calc(var(--u)*.4) calc(var(--u)*1.2);cursor:pointer;white-space:nowrap}
-#cfSt button{background:#fc4c02;margin-left:calc(var(--u)*1)}#cfSt button.off{background:#101038}
+.cfg .b,.cands button,#cfSt button,#cfGc button{font:inherit;font-size:calc(var(--u)*2.2);color:var(--ink);text-shadow:inherit;background:#2a5ab8;border:calc(var(--u)*.3) solid var(--ink);border-radius:calc(var(--u)*.6);padding:calc(var(--u)*.4) calc(var(--u)*1.2);cursor:pointer;white-space:nowrap}
+#cfSt button,#cfGc button{background:#fc4c02;margin-left:calc(var(--u)*1)}#cfGc button{background:#1a73e8}#cfSt button.off,#cfGc button.off{background:#101038}
+.cfg details summary{cursor:pointer}
+.cfg details input{width:100%;box-sizing:border-box;margin:calc(var(--u)*.6) 0}
 .cands{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.8)}.cands button{background:#101038}
 .cfg .small,.cfg .hint{font-size:calc(var(--u)*1.9);color:var(--sub);line-height:1.4}.cfg .hint{color:var(--hi)}
 #cfSave{background:var(--red)}
@@ -292,6 +296,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 const $=id=>document.getElementById(id);
 // せってい（この端末に覚えておく）
 // ===== この端末の せってい（なまえ・てんきの ばしょ・カレンダー・Strava） =====
+const CAL_CONNECT='https://script.google.com/macros/s/AKfycbwpPFyfxFFeS0CrrjZw7fcfpUezegZgLOhWblaURD2OQVMwUaHFpvV3HYb6urkOqcY/exec',CAL_READ='https://script.google.com/macros/s/AKfycbxo0oO9sHry_CATMU8B008DmFNraXBN1PdmV6yCdBME9l7CxXIts44dbwwbaoGXBfE/exec'; // カレンダー係（つなぐ画面・読み出し）
 const RELAY='https://script.google.com/macros/s/AKfycbzUjcn1ZAwAU8vyALlH2T_4THLGbymV1N_uEgA4cgY3bwvm6WHY72CvuoaK_m4sHT27/exec'; // みんなの中継係
 const CFG=(()=>{try{return JSON.parse(localStorage.getItem('omz-cfg'))||{}}catch(e){return {}}})();
 const saveCfg=()=>{try{localStorage.setItem('omz-cfg',JSON.stringify(CFG))}catch(e){}};
@@ -794,7 +799,7 @@ function renderList(items,empty){
   return `<li class="${cls}"><span></span><time>${it.time?esc(it.time):'終日'}</time><span>${esc(it.title)}</span></li>`}).join('')
   :`<li><span></span><span style="grid-column:2/4">${empty}</span></li>`;}
 // カレンダーの よてい（くりかえしの よていも ひろげて ならべたもの）
-var EV=null,STV=null,calErr='';
+var EV=null,STV=null,calErr='',GCAL=null,TASKS=[];
 const hm=d=>d.getHours()+':'+String(d.getMinutes()).padStart(2,'0');
 const md=d=>`${d.getMonth()+1}/${d.getDate()}`;
 const day0=d=>{const x=new Date(d);x.setHours(0,0,0,0);return x};
@@ -821,12 +826,14 @@ function parseIcs(text){
  out.sort((a,b)=>a.s-b.s);return out}
 function showToday(){
  selDay=null;$('listH').textContent='きょうと これからの よてい';drawMonth();
- if(!CFG.ics){renderList([],'せっていで カレンダーを つなげると でるで ござる');return}
+ if(!CFG.ics&&!GCAL){renderList([],'せっていで カレンダーを つなげると でるで ござる');return}
  if(!EV){renderList([],calErr?'カレンダーが よめなかったで ござる':'よみこみちゅう……');return}
  const now=new Date(),t0=day0(now),t1=new Date(t0);t1.setDate(t1.getDate()+1);
  const today=EV.filter(v=>v.s<t1&&v.e>t0&&(v.allDay||v.e>=now)).map(v=>({time:v.allDay?'':hm(v.s),title:v.title,start:+v.s}));
  const later=EV.filter(v=>v.s>=t1).slice(0,8).map(v=>({time:md(v.s),title:v.title,start:+v.s}));
- renderList(today.concat(later).slice(0,8),'これからの よていは なし');}
+ const tday=ymdOf(now),tasks=TASKS.slice(0,4).map(([t,d])=>({time:d?(d<tday?'きげん':(d===tday?'きょう':md(dloc2(d)))):'ToDo',title:t,overdue:!!d&&d<tday}));
+ renderList(today.concat(tasks,later).slice(0,8),'これからの よていは なし');}
+function dloc2(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
 function showDay(ds){
  const [y,m,d]=ds.split('-').map(Number),t=new Date();
  if(y===t.getFullYear()&&m===t.getMonth()+1&&d===t.getDate()){showToday();return}
@@ -836,7 +843,12 @@ function showDay(ds){
  renderList(evOn(y,m,d).slice(0,8).map(v=>({time:v.allDay?'':hm(v.s),title:v.title})),EV?'よていは なし':'カレンダーが まだ ないで ござる');}
 async function fetchCal(){
  const jobs=[],ok=RELAY.startsWith('http');
- if(ok&&CFG.ics)jobs.push((async()=>{try{await loadIcal();
+ const setMarks=()=>{for(const k in MARKS)delete MARKS[k];const [y,m]=ymOf(mOff);MARKS[ymKey([y,m])]=marksOf(y,m);const n=new Date();MARKS[ymKey([n.getFullYear(),n.getMonth()+1])]=marksOf(n.getFullYear(),n.getMonth()+1)};
+ const gcJob=CAL_READ.startsWith('http')?(async()=>{try{const d=await(await fetch(CAL_READ+'?cal='+CFG.dev)).json();
+   if(d&&d.e){GCAL=d;TASKS=d.k||[];EV=d.e.map(([a,b,t])=>{const ad=a.length===10;return {s:ad?dloc2(a):new Date(a),e:ad?dloc2(b):new Date(b),allDay:ad,title:t}}).sort((x,y)=>x.s-y.s);calErr='';setMarks()}
+   else GCAL=null;if(!$('cfgWin').hidden)drawGc()}catch(e){}})():Promise.resolve();
+ jobs.push(gcJob);
+ if(ok&&CFG.ics)jobs.push((async()=>{await gcJob;if(GCAL)return;try{await loadIcal();
    const t=await(await fetch(RELAY+'?ics='+encodeURIComponent(CFG.ics))).text();
    if(!/BEGIN:VCALENDAR/.test(t)){calErr=t.slice(0,40)||'ERROR';return}
    EV=parseIcs(t);calErr='';for(const k in MARKS)delete MARKS[k];
@@ -1045,7 +1057,11 @@ function openCfg(){clearTimeout(setT);pickCh=CHR;drawChars();$('setWin').hidden=
  $('cfName').value=CFG.name||'';$('cfCity').value=CFG.city||'';$('cfIcs').value=CFG.ics||'';$('cfStart').value=CFG.start;
  pick=CFG.lat?{lat:CFG.lat,lon:CFG.lon,city:CFG.city}:null;
  $('cfPlace').textContent=pick?'いまの せってい：'+(CFG.city||'えらんだ ばしょ'):'「さがす」か「いまの ばしょ」で えらんでね';$('cfCands').innerHTML='';$('cfMsg').textContent='';
- $('cfgIos').hidden=!(isIOS&&!standalone);drawSt()}
+ $('cfgIos').hidden=!(isIOS&&!standalone);drawSt();drawGc()}
+function drawGc(){const on=!!GCAL,u=CAL_CONNECT+'?dev='+CFG.dev;
+ $('cfGc').innerHTML=on?'つながってる ✓<button class="off" id="cfGcOut">はずす</button>':'<button id="cfGcIn">Google で つなぐ</button>';
+ const open=()=>{if(!CAL_CONNECT.startsWith('http'))return;if(!window.open(u,'_blank'))location.href=u;$('cfMsg').textContent='「つなぐ」を おしたら、ここに もどってきてね'};
+ if($('cfGcIn'))$('cfGcIn').addEventListener('click',open);if($('cfGcOut'))$('cfGcOut').addEventListener('click',open)}
 $('optCfg').addEventListener('click',ev=>{ev.stopPropagation();openCfg()});
 $('cfClose').addEventListener('click',()=>{$('cfgWin').hidden=true});
 $('cfFind').addEventListener('click',async()=>{const q=$('cfCity').value.trim();if(!q)return;$('cfCands').textContent='さがしてるで ござる…';
