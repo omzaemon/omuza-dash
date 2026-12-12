@@ -245,7 +245,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div class="opt"><span>よるは がめんを くらく</span><button id="optNight"></button></div>
   <div class="opt"><span>じぶんから しゃべる</span><button id="optTalk"></button></div>
   <div class="opt"><span>なまえ・ばしょ・れんけい</span><button id="optCfg">ひらく</button></div>
-  <div class="opt"><span>バージョン</span><span>web 1.0</span></div>
+  <div class="opt"><span>バージョン</span><span>web 1.1</span></div>
   <button class="close" id="setClose">とじる</button>
 </div>
 <div class="win setw cfg" id="cfgWin" hidden>
@@ -266,6 +266,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 <div id="dim"></div>
 <div id="rot">よこむきに してね<br>（よこ がめんで うごくで ござる）</div>
 <style>
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .mu{display:none!important}
 @supports (height:1dvh){:root{--u:min(1dvh,.625vw)}body{height:100dvh}.wide{--u:1dvh}}
 #dim{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 3s;z-index:9}#dim.on{opacity:.88}
