@@ -39,8 +39,8 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 
 <!-- 左列 -->
 <style>
-.clock .t{font-size:calc(var(--u)*8.4);line-height:1;font-variant-numeric:tabular-nums}
-.clock .d{font-size:calc(var(--u)*2.4);color:var(--sub)}
+.clock{position:relative}.clock .gear{position:absolute;bottom:calc(var(--u)*1.2);right:calc(var(--u)*1.2);font:inherit;font-size:calc(var(--u)*2);color:var(--ink);background:#101850;border:calc(var(--u)*.4) solid var(--ink);border-radius:calc(var(--u)*.8);padding:calc(var(--u)*.3) calc(var(--u)*.7);display:flex;gap:calc(var(--u)*.6);align-items:center;line-height:1.1;cursor:pointer}.clock .gear span{font-size:calc(var(--u)*1.6)}.clock .t{font-size:calc(var(--u)*11.5);letter-spacing:calc(var(--u)*-.3);line-height:1;font-variant-numeric:tabular-nums}
+.clock .d{font-size:calc(var(--u)*2.6);color:var(--sub)}
 .wx{display:flex;align-items:center;gap:calc(var(--u)*1.6)}
 .wx canvas{width:calc(var(--u)*7);height:calc(var(--u)*7);flex:none}
 .wx .tp{font-size:calc(var(--u)*4.8);line-height:1}
@@ -63,7 +63,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .run{overflow:hidden}
 </style>
 <div class="col">
-  <div class="win clock"><div class="t" id="time">--:--</div><div class="d" id="date"></div></div>
+  <div class="win clock"><button class="gear" id="gearBtn" aria-label="せってい">⚙<span>せってい</span></button><div class="t" id="time">--:--</div><div class="d" id="date"></div></div>
   <div class="win">
     <div class="lab" id="wxLab">てんき</div>
     <div class="wx"><canvas id="wxIcon" width="16" height="16"></canvas>
@@ -245,7 +245,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div class="opt"><span>よるは がめんを くらく</span><button id="optNight"></button></div>
   <div class="opt"><span>じぶんから しゃべる</span><button id="optTalk"></button></div>
   <div class="opt"><span>なまえ・ばしょ・れんけい</span><button id="optCfg">ひらく</button></div>
-  <div class="opt"><span>バージョン</span><span>web 1.4</span></div>
+  <div class="opt"><span>バージョン</span><span>web 1.5</span></div>
   <button class="close" id="setClose">とじる</button>
 </div>
 <div class="win setw cfg" id="cfgWin" hidden>
@@ -1063,6 +1063,7 @@ function drawGc(){const on=!!GCAL,u=CAL_CONNECT+'?dev='+CFG.dev;
  const open=()=>{if(!CAL_CONNECT.startsWith('http'))return;if(!window.open(u,'_blank'))location.href=u;$('cfMsg').textContent='「つなぐ」を おしたら、ここに もどってきてね'};
  if($('cfGcIn'))$('cfGcIn').addEventListener('click',open);if($('cfGcOut'))$('cfGcOut').addEventListener('click',open)}
 $('optCfg').addEventListener('click',ev=>{ev.stopPropagation();openCfg()});
+$('gearBtn').addEventListener('click',ev=>{ev.stopPropagation();openCfg()});
 $('cfClose').addEventListener('click',()=>{$('cfgWin').hidden=true});
 $('cfFind').addEventListener('click',async()=>{const q=$('cfCity').value.trim();if(!q)return;$('cfCands').textContent='さがしてるで ござる…';
  try{const j=await(await fetch('https://geocoding-api.open-meteo.com/v1/search?count=6&language=ja&countryCode=JP&name='+encodeURIComponent(q))).json(),r=j.results||[];
