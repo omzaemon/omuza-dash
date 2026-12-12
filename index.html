@@ -245,7 +245,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div class="opt"><span>よるは がめんを くらく</span><button id="optNight"></button></div>
   <div class="opt"><span>じぶんから しゃべる</span><button id="optTalk"></button></div>
   <div class="opt"><span>なまえ・ばしょ・れんけい</span><button id="optCfg">ひらく</button></div>
-  <div class="opt"><span>バージョン</span><span>web 1.2</span></div>
+  <div class="opt"><span>バージョン</span><span>web 1.3</span></div>
   <button class="close" id="setClose">とじる</button>
 </div>
 <div class="win setw cfg" id="cfgWin" hidden>
@@ -1085,6 +1085,16 @@ $('cfSave').addEventListener('click',()=>{
  CFG.ics=u;
  const st=$('cfStart').value;if(st&&st!==CFG.start){CFG.start=st;try{localStorage.removeItem('omz-trip-idx')}catch(e){}}
  saveCfg();location.reload()});
+// 名言や セリフが ながいときは、まどに おさまるまで 文字を ちいさくする
+function fitTalk(){const box=document.querySelector('.talk'),q=$('quote'),s=$('say');if(!box)return;
+ const who=q.querySelector('.who');q.style.fontSize='';s.style.fontSize='';if(who)who.style.fontSize='';
+ const over=()=>box.scrollHeight>box.clientHeight+1;if(!over())return;
+ const bq=parseFloat(getComputedStyle(q).fontSize),bw=who?parseFloat(getComputedStyle(who).fontSize):0,bs=parseFloat(getComputedStyle(s).fontSize);
+ for(let k=.94;k>.5&&over();k-=.06){q.style.fontSize=bq*k+'px';if(who)who.style.fontSize=bw*k+'px'}
+ for(let k=.94;k>.7&&over();k-=.06)s.style.fontSize=bs*k+'px'}
+let fitQ=0;const fitSoon=()=>{cancelAnimationFrame(fitQ);fitQ=requestAnimationFrame(fitTalk)};
+new MutationObserver(fitSoon).observe(document.querySelector('.talk'),{childList:true,subtree:true,characterData:true});
+addEventListener('resize',fitSoon);if(document.fonts)document.fonts.ready.then(fitSoon);fitSoon();
 // はじめて ひらいたときは せってい画面を だす
 if(!CFG.lat)setTimeout(openCfg,800);
 // がめんを つけっぱなしにする（つかえる ブラウザだけ）
