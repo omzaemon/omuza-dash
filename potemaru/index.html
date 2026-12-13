@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="assets/appicon.png"><link rel="apple-touch-icon" href="assets/appicon.png"><title>ぽてまる</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#0f4c4a"><link rel="icon" href="assets/appicon.png"><link rel="apple-touch-icon" href="assets/appicon.png"><title>ぽてまる</title>
 <meta name="claude:search" content="ドット絵の小さな生き物を育てる、携帯ゲーム機風の育成ゲーム。ごはん、じゃんけん、そうじ、くすり、しつけ、でんきでお世話をし、Stravaのランニングやウォーキングの記録でポイントとごほうびがもらえる。図鑑、タップ操作と3ボタン操作の切り替え、キャラ画像の差し替え機能つき。バーチャルペット、デジタルペット。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
@@ -82,6 +82,7 @@ h2{font-size:24px;line-height:1.1;margin:0 0 12px;font-weight:400}
 #title .sub{margin:-6px 0 0;font-size:clamp(16px,4.6vw,20px);color:#ffd6e0;letter-spacing:.04em}
 #title .big{font-size:clamp(40px,12vw,64px);line-height:1}
 </style>
+<div id="rot" aria-live="polite"><img src="assets/baby_normal.png" alt="" style="width:96px;height:96px;image-rendering:pixelated;margin:0 auto">スマホを たてに してね</div>
 <div id="title" role="button" tabindex="0"><div id="tLogo" class="big">ぽてまる</div><p class="sub">〜 ぽてっとアニマルと くらそう 〜</p><p>タップで はじめる</p></div>
 <section class="view on" id="v-care">
  <div class="stage">
@@ -205,6 +206,8 @@ pre{white-space:pre-wrap;background:rgba(0,0,0,.25);padding:10px;border-radius:1
 <style>
 body:not(.dev) .devonly{display:none}
 body.claude .sa,body:not(.claude) .cl{display:none}
+#rot{display:none}
+@media (orientation:landscape) and (max-height:500px){#rot{display:grid;position:fixed;inset:0;z-index:50;background:var(--bg);place-content:center;text-align:center;gap:10px;font-size:20px}}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#0a3533;border-top:2px solid rgba(255,255,255,.12);padding-bottom:env(safe-area-inset-bottom)}
 nav button{min-height:64px;background:none;border:0;color:var(--ink);font-size:15px;opacity:.6}
 nav button[aria-current=page]{opacity:1;color:var(--acc)}
