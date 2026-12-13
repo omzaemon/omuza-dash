@@ -542,7 +542,6 @@ function draw(){
   if(e<800){
    bar.textContent=e<400?'あっち…':'むいて…';
    drawChar(f,'normal1',80,70+(Math.floor(e/130)%2?-3:3),false);
-   if(s.attack)drawArrow(40,40,'right',40,'#ffd34d');else drawArrow(200,40,'left',40,'#ff9fc0');
    return;
   }
   const res=s.hit?'あたり！':'はずれ…';
