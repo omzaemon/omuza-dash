@@ -399,7 +399,7 @@ function catchUp(){
  const now=Date.now();
  if(now-st.t>7*864e5)st.t=now-7*864e5;
  live=now-st.t<180000;
- while(st.t+60000<=now){st.t+=60000;step(new Date(st.t))}
+ while(st.t+60000<=now){if(st.form!=='egg'&&!st.name&&!st.gone){st.t=now;break}st.t+=60000;step(new Date(st.t))}
  live=true;save();
 }
 
