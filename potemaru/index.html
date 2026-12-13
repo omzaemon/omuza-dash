@@ -547,7 +547,7 @@ function draw(){
   }
   const res=s.hit?'あたり！':'はずれ…';
   bar.textContent=`ホイ！　${res}`;
-  if(s.attack){drawChar(f,e<1500?'look_'+s.pet:(s.hit?'no':'joy'),80,70,false);drawArrow(s.mine==='left'?34:206,96,s.mine,40,'#ffd34d')}
+  if(s.attack){drawChar(f,e<1500?'look_'+s.pet:(s.hit?'joy':'no'),80,70,false);drawArrow(s.mine==='left'?34:206,96,s.mine,40,'#ffd34d')}
   else{drawChar(f,s.hit?'joy':'no',80,70,false);drawArrow(204,44,s.pet,44,'#ff9fc0');g.fillStyle=PX;g.font='14px DotGothic16,sans-serif';g.fillText('あなた：'+DN[s.mine],6,150)}
   if((s.attack&&s.hit)||(!s.attack&&!s.hit)){const t=Math.floor(e/200)%2;for(const[px,py]of[[14,96],[200,96],[30,128],[186,128]])drawItem('star',px,py+(t?3:0),18)}
   return;
