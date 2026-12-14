@@ -357,12 +357,15 @@ cfg=Object.assign({mode:'tap',snd:true,dex:['egg'],px:20},cfg||{});dex=new Set(c
 function save(){try{localStorage.setItem(KEY,JSON.stringify(st));cfg.dex=[...dex];localStorage.setItem(CKEY,JSON.stringify(cfg))}catch(e){}}
 let live=false;
 
+const TK=()=>st.tk||(st.tk={meal:0,snack:0,play:0,babyPlay:0,wagIgnore:0,quickOff:0,nk:''});
 const asleepAt=d=>st.form!=='egg'&&(d.getHours()>=21||d.getHours()<7);
 function evolve(f){st.form=f;st.path.push(f);dex.add(f);if(live){se(f==='baby'?'tanjou':'henshin');if(f!=='baby')msg(NAME[f]+'に なった！',2400)}}
 function adultForm(){
- if(st.wt>=20)return'maru';
- if(st.form==='koro'){if(st.miss<=1&&st.disc>=75)return'fuwa';if(st.miss<=2)return'niko';if(st.miss<=4)return'shizu';return'goro'}
- if(st.disc>=50)return'tsun';if(st.miss<=6)return'itaz';return'goro';
+ const t=TK(),fed=t.meal+t.snack;
+ if(t.snack>=5&&t.snack/Math.max(1,fed)>=0.4)return'maru';
+ if(st.miss>=4)return'goro';
+ if(st.form==='koro'){if(st.disc>=75)return'fuwa';if(t.play>=8)return'niko';if(t.quickOff>=2)return'shizu';return'goro'}
+ if(st.disc>=50)return'tsun';if(t.wagIgnore>=2)return'itaz';return'goro';
 }
 function end(type){
  st.gone=true;st.endType=type;st.endAt=st.t;
@@ -373,13 +376,13 @@ function step(d){
  if(st.gone)return;
  st.age++;
  if(st.form==='egg'){if(st.age>=1)evolve('baby');return}
- if(st.form==='baby'&&st.age>=60)evolve(st.miss<=2?'child':'peta');
- else if((st.form==='child'||st.form==='peta')&&st.age>=1500)evolve(st.miss<=3?'koro':'moji');
+ if(st.form==='baby'&&st.age>=60)evolve(TK().babyPlay>=1?'child':'peta');
+ else if((st.form==='child'||st.form==='peta')&&st.age>=1500)evolve(st.disc>=25?'koro':'moji');
  else if((st.form==='koro'||st.form==='moji')&&st.age>=4320)evolve(adultForm());
  else if((st.form==='fuwa'||st.form==='niko')&&st.age>=5760&&st.stars>=3&&st.miss<=2)evolve('hoshi');
  if(st.age>=10080&&!['egg','baby','child','peta','koro','moji'].includes(st.form)){end(st.miss<=8?'grad':'leave');return}
  if(asleepAt(d)){
-  if(st.light){st.call='light';if(++st.darkT===60)st.miss++}else{st.darkT=0;st.call=null}
+  if(st.light){st.call='light';if(++st.darkT===60)st.miss++}else{const nk=new Date(d-7*3600e3).toDateString();if(TK().nk!==nk){TK().nk=nk;if(st.darkT<=30)TK().quickOff++}st.darkT=0;st.call=null}
   return;
  }
  if(st.call==='light')st.call=null;
@@ -394,7 +397,7 @@ function step(d){
  if(need&&st.call!=='need'){st.call='need';st.callT=0}
  if(!need&&st.call==='need')st.call=null;
  if(!st.call&&st.form!=='baby'&&Math.random()<1/500){st.call='wag';st.callT=0}
- if(st.call){if(++st.callT===60){if(st.call==='need')st.miss++;else st.call=null}}
+ if(st.call){if(++st.callT===60){if(st.call==='need')st.miss++;else{TK().wagIgnore++;st.call=null}}}
  st.zeroT=st.hun===0?st.zeroT+1:0;
  if(st.zeroT>=720||st.sickT>=720||st.miss>=16)end('leave');
 }
@@ -451,7 +454,7 @@ function act(id){
  switch(id){
  case'food':choose('なにを あげる？',['ごはん','おやつ'],i=>{mode='main';eat(i===1)});break;
  case'light':choose('でんき',['つける','けす'],i=>{mode='main';st.light=i===0;if(!st.light&&st.call==='light')st.call=null;se('ok');save()});break;
- case'game':game={turn:0,catch:0};se('gameopen');janken();break;
+ case'game':TK().play++;if(st.form==='baby')TK().babyPlay++;game={turn:0,catch:0};se('gameopen');janken();break;
  case'med':if(st.sick){st.sick--;msg(st.sick?'もう1かい！':'なおった！',1500,null,st.sick?'no':'joy');se('ok')}else msg('げんきだよ',1300,null,'no');break;
  case'flush':if(st.poop){st.poop=0;msg('ピカピカ！',1300,null,'joy');se('ok')}else msg('きれいだよ',1300);break;
  case'stat':mode='stat';page=0;break;
@@ -461,6 +464,7 @@ function act(id){
 }
 function eat(snack){
  if(!snack&&st.hun>=4){msg('いらない！',1500,null,'no');se('okori');return}
+ TK()[snack?'snack':'meal']++;
  if(snack){st.hap=Math.min(4,st.hap+1);st.wt+=2}else{st.hun++;st.wt++}
  clearNeed();msg('もぐもぐ…',2600,snack?'snack':'meal','eat');save();
 }
