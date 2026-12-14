@@ -377,9 +377,9 @@ function step(d){
  else if((st.form==='child'||st.form==='peta')&&st.age>=1500)evolve(st.miss<=3?'koro':'moji');
  else if((st.form==='koro'||st.form==='moji')&&st.age>=4320)evolve(adultForm());
  else if((st.form==='fuwa'||st.form==='niko')&&st.age>=5760&&st.stars>=3&&st.miss<=2)evolve('hoshi');
- if(st.age>=10080&&!['egg','baby','child','peta','koro','moji'].includes(st.form)){end(st.miss<=5?'grad':'leave');return}
+ if(st.age>=10080&&!['egg','baby','child','peta','koro','moji'].includes(st.form)){end(st.miss<=8?'grad':'leave');return}
  if(asleepAt(d)){
-  if(st.light){st.call='light';if(++st.darkT===15)st.miss++}else{st.darkT=0;st.call=null}
+  if(st.light){st.call='light';if(++st.darkT===60)st.miss++}else{st.darkT=0;st.call=null}
   return;
  }
  if(st.call==='light')st.call=null;
@@ -394,9 +394,9 @@ function step(d){
  if(need&&st.call!=='need'){st.call='need';st.callT=0}
  if(!need&&st.call==='need')st.call=null;
  if(!st.call&&st.form!=='baby'&&Math.random()<1/500){st.call='wag';st.callT=0}
- if(st.call){if(++st.callT===15){if(st.call==='need')st.miss++;else st.call=null}}
+ if(st.call){if(++st.callT===60){if(st.call==='need')st.miss++;else st.call=null}}
  st.zeroT=st.hun===0?st.zeroT+1:0;
- if(st.zeroT>=720||st.sickT>=720||st.miss>=12)end('leave');
+ if(st.zeroT>=720||st.sickT>=720||st.miss>=16)end('leave');
 }
 function catchUp(){
  const now=Date.now();
